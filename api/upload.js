@@ -11,5 +11,4 @@ export default async function handler(req, res) {
       onUploadCompleted: async () => {}
     });
     res.json(json);
-  } catch (e) { res.status(400).json({ error: e.message }); }
-}
+ } catch (e) { console.error('UPLOAD ERROR', e); res.status(400).json({ error: e.message }); }
