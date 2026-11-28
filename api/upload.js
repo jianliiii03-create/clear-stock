@@ -1,7 +1,7 @@
-import { handleUpload } from '@vercel/blob/client';
 import { verify } from '../lib/auth.js';
 export default async function handler(req, res) {
   try {
+    const { handleUpload } = await import('@vercel/blob/client');
     const json = await handleUpload({
       body: req.body, request: req,
       onBeforeGenerateToken: async (pathname, payload) => {
@@ -11,4 +11,8 @@ export default async function handler(req, res) {
       onUploadCompleted: async () => {}
     });
     res.json(json);
- } catch (e) { console.error('UPLOAD ERROR', e); res.status(400).json({ error: e.message }); }
+  } catch (e) {
+    console.error('UPLOAD ERROR', e);
+    res.status(400).json({ error: String(e.message || e) });
+  }
+}
