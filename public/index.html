@@ -123,5 +123,17 @@ window.pc=()=>{const l=filt();$('#pc').innerHTML=`<p>${l.length} report(s), ${it
 window.doPrint=()=>{const l=filt();if(!l.length)return alert('Nothing to print');
  $('#pa').innerHTML=`<h2>FULLY FISHERY (M) SDN BHD — Clear Stock Report</h2><div>Printed ${fmt(Date.now())} by ${esc(U)}</div><div class="pg">${items(l).map(f=>`<div class="pi">${f.type==='image'?`<img src="${f.url}">`:`<div>🎬 Video: ${esc(f.name)}</div>`}<div><b>${esc(f.r.user)}</b> · ${fmt(f.r.time)}</div>${f.r.note?`<div>${esc(f.r.note)}</div>`:''}</div>`).join('')}</div>`;
  const imgs=[...$('#pa').querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>print())};
-start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+(()=>{let dp;const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(st||!MOBILE||localStorage.ibx)return;
+const b=document.createElement('div');
+b.style.cssText='position:fixed;left:8px;right:8px;bottom:78px;background:#063b4a;color:#fff;padding:12px;border-radius:12px;z-index:30;display:flex;gap:8px;align-items:center;font-size:14px';
+const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+b.innerHTML=`<span style="flex:1">${ios?'📲 Install: tap Share <b>⎙</b> then <b>Add to Home Screen</b>':'📲 Install Clear Stock app on your phone'}</span>${ios?'':'<button id="ibi" class="s">Install</button>'}<button class="g s" id="ibx">✕</button>`;
+document.body.append(b);
+$('#ibx').onclick=()=>{b.remove();localStorage.ibx=1};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+const i=$('#ibi');if(i)i.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;b.remove()}else alert('Open the browser menu ⋮ and tap "Install app" or "Add to Home screen"')};
+})();
+ start();
 </script></body></html>
