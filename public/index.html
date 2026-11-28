@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#063b4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clear Stock">
+<title>Clear Stock Report - FULLY FISHERY (M) SDN BHD</title>
+<style>
+:root{--p:#063b4a;--a:#0d8aa6;--bg:#f2f6f8;--c:#fff;--t:#16262c;--m:#6b7f87;--b:#dbe5e9;--r:#d64545}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:70px}
+header{background:var(--p);color:#fff;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header b{display:block}header small{opacity:.7}
+button,.btn{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--a);color:#fff;cursor:pointer;display:inline-block;text-align:center}
+button.g,.btn.g{background:#e6eef1;color:var(--p)}button.d{background:var(--r)}button.s{padding:6px 10px;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;color:var(--m);border-radius:0;padding:12px 4px;font-size:13px}nav button.on{color:var(--a);font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:16px}
+@media(min-width:800px){nav{position:static;border:1px solid var(--b);border-radius:12px;overflow:hidden}body{padding-bottom:20px}}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat b{font-size:28px;color:var(--p);display:block}.stat span{color:var(--m);font-size:13px}
+h3{margin:0 0 10px}input,select,textarea{font:inherit;padding:10px;border:1px solid var(--b);border-radius:10px;width:100%;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.row>*{flex:1;min-width:120px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.it{background:#fff;border:1px solid var(--b);border-radius:12px;overflow:hidden}
+.th{aspect-ratio:1;background:#000;position:relative;cursor:pointer}.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;top:6px;right:6px;background:#000a;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px}
+.it .in{padding:8px;font-size:13px}.in small{color:var(--m);display:block}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bar i{display:block;height:12px;background:var(--a);border-radius:6px}.bar span:first-child{width:90px;overflow:hidden;text-overflow:ellipsis}
+.drop{border:2px dashed var(--a);border-radius:14px;padding:30px;text-align:center;color:var(--m)}.drop.hv{background:#e3f4f8}
+.big{display:grid;gap:10px}.big .btn{padding:16px;font-size:16px}
+#login{max-width:360px;margin:12vh auto;padding:20px}#login h2{color:var(--p);text-align:center}
+.err{color:var(--r);margin:8px 0}.pv{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin:12px 0}
+.pv div{position:relative;aspect-ratio:1;background:#000;border-radius:8px;overflow:hidden}.pv img,.pv video{width:100%;height:100%;object-fit:cover}
+.pv button{position:absolute;top:2px;right:2px;padding:0 7px;border-radius:50%;background:#000a}
+progress{width:100%}.hide{display:none!important}
+#modal{position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:10px}
+#modal img,#modal video{max-width:100%;max-height:80vh}
+#pa{display:none}
+@media print{body>*:not(#pa){display:none!important}#pa{display:block}body{background:#fff;padding:0}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pi{break-inside:avoid;border:1px solid #999;padding:6px;font-size:12px}.pi img{width:100%;max-height:300px;object-fit:contain}}
+</style></head><body>
+<div id="login" class="card hide">
+ <h2>FULLY FISHERY (M) SDN BHD</h2><p style="text-align:center;color:var(--m);margin-top:-8px">Clear Stock Report</p>
+ <div class="row"><input id="lu" placeholder="Username" autocapitalize="none" autocomplete="username"></div>
+ <div class="row"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"></div>
+ <div class="err" id="le"></div><button style="width:100%" onclick="login()">Login</button>
+</div>
+<div id="app" class="hide">
+ <header><div><b>Clear Stock Report</b><small>FULLY FISHERY (M) SDN BHD</small></div><div><small id="who"></small> <button class="g s" onclick="logout()">Logout</button></div></header>
+ <main><nav>
+  <button data-v="dash">📊 Dashboard</button><button data-v="rep">🗂 Report</button><button data-v="up">⬆️ Upload</button><button data-v="pr">🖨 Print</button>
+ </nav><div style="height:14px"></div><div id="view"></div></main>
+</div>
+<div id="pa"></div><div id="modal" class="hide" onclick="this.classList.add('hide');this.innerHTML=''"></div>
+<script type="module">
+import { upload } from 'https://esm.sh/@vercel/blob@0.27.0/client';
+const $=s=>document.querySelector(s);
+let T=localStorage.ct,U=localStorage.cu,R=[],V='dash',F=[];
+const MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(hover:none) and (pointer:coarse)').matches;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>new Date(t).toLocaleString('en-MY',{dateStyle:'medium',timeStyle:'short'});
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+async function api(p,o={}){const r=await fetch(p,{...o,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:o.body?JSON.stringify(o.body):undefined});
+ const j=await r.json().catch(()=>({}));if(r.status===401){logout();throw Error('Session expired')}if(!r.ok)throw Error(j.error||'Error');return j}
+window.login=async()=>{$('#le').textContent='';try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#lu').value.trim(),password:$('#lp').value})});
+ const j=await r.json();if(!r.ok)throw Error(j.error||'Login failed');T=localStorage.ct=j.token;U=localStorage.cu=j.username;start()}catch(e){$('#le').textContent=e.message}};
+window.logout=()=>{localStorage.removeItem('ct');T=null;$('#app').classList.add('hide');$('#login').classList.remove('hide')};
+$('#lp').addEventListener('keydown',e=>e.key==='Enter'&&login());
+async function start(){if(!T){$('#login').classList.remove('hide');return}
+ $('#login').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent='👤 '+U;go(V);await load()}
+async function load(){try{R=await api('/api/reports');if(V!=='up')go(V)}catch(e){}}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+function go(v){V=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('#view').innerHTML='';({dash,rep,up,pr})[v]();if(v!=='up')window.scrollTo(0,0)}
+const items=l=>l.flatMap(r=>r.files.map(f=>({...f,r})));
+const thumb=f=>f.type==='video'?`<video src="${f.url}#t=0.1" preload="metadata" muted playsinline></video><span class="tag">🎬</span>`:`<img src="${f.url}" loading="lazy">`;
+window.show=(u,t)=>{const m=$('#modal');m.innerHTML=(t==='video'?`<video src="${u}" controls autoplay playsinline onclick="event.stopPropagation()"></video>`:`<img src="${u}">`)+`<a class="btn g" href="${u}" target="_blank" onclick="event.stopPropagation()">Open / Download</a>`;m.classList.remove('hide')};
+function dash(){const a=items(R),today=day(Date.now());
+ const by={};R.forEach(r=>by[r.user]=(by[r.user]||0)+r.files.length);
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[day(d).slice(5),R.filter(r=>day(r.time)===day(d)).length]});
+ const bars=arr=>{const mx=Math.max(1,...arr.map(x=>x[1]));return arr.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/mx*60}%"></i><span>${v}</span></div>`).join('')||'<small>No data</small>'};
+ $('#view').innerHTML=`<div class="stats">
+ <div class="card stat"><b>${R.length}</b><span>Total Reports</span></div>
+ <div class="card stat"><b>${a.filter(x=>x.type==='image').length}</b><span>Photos</span></div>
+ <div class="card stat"><b>${a.filter(x=>x.type==='video').length}</b><span>Videos</span></div>
+ <div class="card stat"><b>${R.filter(r=>day(r.time)===today).length}</b><span>Today</span></div></div>
+ <div class="card"><h3>By Salesman (files)</h3>${bars(Object.entries(by).sort((x,y)=>y[1]-x[1]))}</div>
+ <div class="card"><h3>Last 7 Days (reports)</h3>${bars(days)}</div>
+ <div class="card"><h3>Recent</h3><div class="grid">${a.slice(0,8).map(f=>`<div class="it"><div class="th" onclick="show('${f.url}','${f.type}')">${thumb(f)}</div><div class="in">${esc(f.r.user)}<small>${fmt(f.r.time)}</small></div></div>`).join('')||'<small>No uploads yet</small>'}</div></div>`}
+function filt(){const q=($('#fq')?.value||'').toLowerCase(),t=$('#ft')?.value||'',a=$('#fa')?.value,b=$('#fb')?.value;
+ return R.filter(r=>(!q||(r.note+r.user).toLowerCase().includes(q))&&(!a||day(r.time)>=a)&&(!b||day(r.time)<=b)).map(r=>({...r,files:r.files.filter(f=>!t||f.type===t)})).filter(r=>r.files.length)}
+const fbar=cb=>`<div class="row"><input id="fq" placeholder="Search note / salesman" oninput="${cb}()"><select id="ft" onchange="${cb}()"><option value="">Photos &amp; Videos</option><option value="image">Photos</option><option value="video">Videos</option></select>
+ <input id="fa" type="date" onchange="${cb}()"><input id="fb" type="date" onchange="${cb}()"></div>`;
+function rep(){$('#view').innerHTML=`<div class="card">${fbar('rl')}<div id="rl"></div></div>`;rl()}
+window.rl=()=>{const l=filt();$('#rl').innerHTML=`<div class="grid">${items(l).map(f=>`<div class="it"><div class="th" onclick="show('${f.url}','${f.type}')">${thumb(f)}</div><div class="in"><b>${esc(f.r.user)}</b><small>${fmt(f.r.time)}</small>${f.r.note?`<div>${esc(f.r.note)}</div>`:''}${(f.r.user===U||U==='admin')?`<button class="d s" onclick="delr('${f.r.id}')">Delete</button>`:''}</div></div>`).join('')||'<small>No reports found</small>'}</div>`};
+window.delr=async id=>{if(!confirm('Delete this report?'))return;try{await api('/api/reports?id='+id,{method:'DELETE'});await load()}catch(e){alert(e.message)}};
+function up(){F=[];$('#view').innerHTML=`<div class="card"><h3>Upload Photo / Video</h3>
+ ${MOBILE?`<div class="big">
+  <label class="btn">📷 Take Photo<input type="file" accept="image/*" capture="environment" hidden onchange="addF(this)"></label>
+  <label class="btn">🎥 Record Video<input type="file" accept="video/*" capture="environment" hidden onchange="addF(this)"></label>
+  <label class="btn g">🖼 Choose from Gallery<input type="file" accept="image/*,video/*" multiple hidden onchange="addF(this)"></label></div>`
+ :`<label class="drop" id="dz" style="display:block;cursor:pointer">🖥 Drag &amp; drop files here, or click to choose<br><small>Photos and videos (camera capture is available on mobile only)</small><input type="file" accept="image/*,video/*" multiple hidden onchange="addF(this)"></label>`}
+ <div class="pv" id="pv"></div><textarea id="note" rows="2" placeholder="Note (optional)"></textarea><div style="height:10px"></div>
+ <progress id="pg" class="hide" max="100" value="0"></progress><div class="err" id="ue"></div>
+ <button id="ub" style="width:100%" onclick="doUp()">Upload</button></div>`;
+ const dz=$('#dz');if(dz){dz.ondragover=e=>{e.preventDefault();dz.classList.add('hv')};dz.ondragleave=()=>dz.classList.remove('hv');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('hv');F.push(...[...e.dataTransfer.files].filter(f=>/^(image|video)\//.test(f.type)));pv()}}}
+window.addF=i=>{F.push(...i.files);i.value='';pv()};
+function pv(){$('#pv').innerHTML=F.map((f,i)=>{const u=URL.createObjectURL(f);return`<div>${f.type.startsWith('video')?`<video src="${u}#t=0.1" muted playsinline></video>`:`<img src="${u}">`}<button onclick="rmF(${i})">×</button></div>`}).join('')}
+window.rmF=i=>{F.splice(i,1);pv()};
+window.doUp=async()=>{if(!F.length){$('#ue').textContent='Please add at least one photo or video';return}
+ $('#ue').textContent='';$('#ub').disabled=true;const pg=$('#pg');pg.classList.remove('hide');const out=[];
+ try{for(let i=0;i<F.length;i++){const f=F[i];const ext=(f.name.split('.').pop()||'bin').toLowerCase();
+  const b=await upload(`media/${Date.now()}-${i}.${ext}`,f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:T,contentType:f.type||undefined,
+   onUploadProgress:p=>pg.value=(i+p.percentage/100)/F.length*100});out.push({url:b.url,type:f.type,name:f.name})}
+  await api('/api/reports',{method:'POST',body:{files:out,note:$('#note').value}});F=[];alert('Upload successful ✅');V='rep';await load()}
+ catch(e){$('#ue').textContent='Upload failed: '+e.message;$('#ub').disabled=false}};
+function pr(){$('#view').innerHTML=`<div class="card"><h3>Print Report</h3>${fbar('pc')}<div id="pc"></div><button onclick="doPrint()">🖨 Print</button></div>`;pc()}
+window.pc=()=>{const l=filt();$('#pc').innerHTML=`<p>${l.length} report(s), ${items(l).length} file(s) selected</p>`};
+window.doPrint=()=>{const l=filt();if(!l.length)return alert('Nothing to print');
+ $('#pa').innerHTML=`<h2>FULLY FISHERY (M) SDN BHD — Clear Stock Report</h2><div>Printed ${fmt(Date.now())} by ${esc(U)}</div><div class="pg">${items(l).map(f=>`<div class="pi">${f.type==='image'?`<img src="${f.url}">`:`<div>🎬 Video: ${esc(f.name)}</div>`}<div><b>${esc(f.r.user)}</b> · ${fmt(f.r.time)}</div>${f.r.note?`<div>${esc(f.r.note)}</div>`:''}</div>`).join('')}</div>`;
+ const imgs=[...$('#pa').querySelectorAll('img')];Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))).then(()=>print())};
+start();
+</script></body></html>
