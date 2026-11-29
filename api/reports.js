@@ -11,10 +11,12 @@ export default async function handler(req, res) {
       return res.json(items.sort((a, b) => b.time - a.time));
     }
     if (req.method === 'POST') {
-      const { files, note } = req.body || {};
+      const { files, note, info } = req.body || {};
+      const clean = {};
+      for (const k of ['item', 'code', 'dcode', 'kg', 'pkt', 'cat']) if (info && info[k]) clean[k] = String(info[k]).slice(0, 100);
       if (!Array.isArray(files) || !files.length) return res.status(400).json({ error: 'No files' });
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      const rec = { id, user, time: Date.now(), note: String(note || '').slice(0, 500),
+      const rec = { id, user, time: Date.now(), note: String(note || '').slice(0, 500), info: clean,
         files: files.map(f => ({ url: f.url, name: f.name, type: String(f.type).startsWith('video') ? 'video' : 'image' })) };
       await put(`meta/${id}.json`, JSON.stringify(rec), { access: 'public', contentType: 'application/json', addRandomSuffix: false });
       return res.json(rec);
