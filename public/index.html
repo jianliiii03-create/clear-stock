@@ -87,6 +87,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var
 .seg{display:flex;background:var(--salt);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:8px}
 .seg button{flex:1;background:none;color:var(--mut);padding:10px 0;border-radius:12px}.seg button.on{background:var(--ink);color:var(--salt)}
 .fl select{min-width:0}.dr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.nb{position:absolute;top:8px;left:8px;background:rgba(4,34,43,.78);color:#fff;border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.rc{display:flex;gap:12px;background:var(--salt);border:1px solid var(--line);border-radius:20px;padding:10px}
+.rc .ph{width:112px;height:112px;aspect-ratio:auto;flex:none;border-radius:14px}
+.rb{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}.rb b{font:600 17px var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb small{color:var(--mut);font-size:12.5px;line-height:1.35}.ra{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 /* overlays */
 #modal{position:fixed;inset:0;z-index:20;background:rgba(2,16,21,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 #modal .m{max-width:100%;max-height:68vh;border-radius:14px}#modal .info{color:#cfe1e5;text-align:center;font-size:14px}
@@ -123,7 +129,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var
 <script type="module">
 import { upload } from 'https://esm.sh/@vercel/blob@2/client';
 const $=s=>document.querySelector(s);
-let T=localStorage.ct,U=localStorage.cu,R=[],V='dash',F=[],FL=[],MI=0;
+let T=localStorage.ct,U=localStorage.cu,R=[],V='dash',F=[],VL=[],VI=0,EK=[],EID=null;
 const MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||matchMedia('(hover:none) and (pointer:coarse)').matches;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=t=>new Date(t).toLocaleString('en-MY',{dateStyle:'medium',timeStyle:'short'});
@@ -144,26 +150,32 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 function go(v){V=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#view').innerHTML='';({dash,rep,up,pr})[v]();if(v!=='up')scrollTo(0,0)}
 const items=l=>l.flatMap(r=>r.files.map(f=>({...f,r})));
 const media=f=>f.type==='video'?`<video src="${f.url}#t=0.1" preload="metadata" muted playsinline></video><span class="play">Video</span>`:`<img src="${f.url}" loading="lazy" alt="">`;
-const tile=(f,i)=>`<button class="ph" onclick="show(${i})">${media(f)}<span class="cap"><b>${esc(f.r.info?.item||f.r.user)}</b>${f.r.info?.item?esc(f.r.user)+' · ':''}${tm(f.r.time)}</span></button>`;
+const tile=r=>`<button class="ph" onclick="show('${r.id}',0)">${media(r.files[0])}${r.files.length>1?`<span class="nb">${r.files.length}</span>`:''}<span class="cap"><b>${esc(r.info?.item||r.user)}</b>${r.info?.item?esc(r.user)+' · ':''}${tm(r.time)}</span></button>`;
 const dtl=r=>{const i=r.info||{},s=[['Item',i.item],['Code',i.code],['Date code',i.dcode],['Kg',i.kg],['Pkt',i.pkt],['Category',i.cat]].filter(x=>x[1]).map(x=>`${x[0]}: <b>${esc(x[1])}</b>`).join(' · ');return s?'<br>'+s:''};
-window.closeM=()=>{const m=$('#modal');m.classList.add('hide');m.innerHTML=''};
-window.show=i=>{MI=i;const f=FL[i];if(!f)return;const m=$('#modal'),can=f.r.user===U||U==='admin';
+window.closeM=()=>{if(EID){discard(F);F=[];EK=[];EID=null}const m=$('#modal');m.classList.add('hide');m.innerHTML=''};
+window.show=(id,k)=>{const r=VL.find(x=>x.id===id);if(!r)return;VI=Math.max(0,Math.min(k,r.files.length-1));const f=r.files[VI],n=r.files.length,m=$('#modal'),b='class="ghost sm" style="color:#fff;border-color:#37606b"';
  m.innerHTML=(f.type==='video'?`<video class="m" src="${f.url}" controls autoplay playsinline></video>`:`<img class="m" src="${f.url}" alt="">`)+
- `<div class="info"><b>${esc(f.r.user)}</b> · ${fmt(f.r.time)}${dtl(f.r)}${f.r.note?'<br>Remark: '+esc(f.r.note):''}</div>
- <div class="acts"><button class="ghost sm" style="color:#fff;border-color:#37606b" onclick="show(${i-1})" ${i<1?'disabled':''}>Previous</button><button class="ghost sm" style="color:#fff;border-color:#37606b" onclick="show(${i+1})" ${i>=FL.length-1?'disabled':''}>Next</button>
- <a class="btn gold sm" href="${f.url}" target="_blank" rel="noopener" style="padding:7px 12px;font-size:13px">Download</a>${can?`<button class="sm" style="background:#fff;color:var(--ink)" onclick="editR(${i})">Edit</button><button class="bad sm" onclick="delr('${f.r.id}')">Delete report</button>`:''}<button class="ghost sm" style="color:#fff;border-color:#37606b" onclick="closeM()">Close</button></div>`;m.classList.remove('hide')};
+ `<div class="info"><b>${esc(r.user)}</b> · ${fmt(r.time)}${dtl(r)}${r.note?'<br>Remark: '+esc(r.note):''}</div>
+ <div class="acts"><button ${b} onclick="show('${id}',${VI-1})" ${VI<1?'disabled':''}>Previous</button><span class="info" style="align-self:center">${VI+1} / ${n}</span><button ${b} onclick="show('${id}',${VI+1})" ${VI>=n-1?'disabled':''}>Next</button><button ${b} onclick="closeM()">Close</button></div>`;m.classList.remove('hide')};
+const kinds=r=>{const p=r.files.filter(f=>f.type!=='video').length,v=r.files.length-p;return[p&&`${p} photo${p>1?'s':''}`,v&&`${v} video${v>1?'s':''}`].filter(Boolean).join(' · ')};
+const rcard=r=>{const o=R.find(x=>x.id===r.id)||r,can=o.user===U||U==='admin',i=r.info||{},meta=[i.code&&'Code '+i.code,i.dcode&&'Date code '+i.dcode,i.kg&&i.kg+' kg',i.pkt&&i.pkt+' pkt',i.cat].filter(Boolean).map(esc).join(' · ');
+ return`<div class="rc"><button class="ph" onclick="show('${r.id}',0)" aria-label="Open">${media(r.files[0])}${r.files.length>1?`<span class="nb">${r.files.length}</span>`:''}</button>
+ <div class="rb"><b>${esc(i.item||'No item name')}</b><small>${esc(r.user)} · ${tm(r.time)} · ${kinds(r)}</small>${meta?`<small>${meta}</small>`:''}${r.note?`<small>${esc(r.note)}</small>`:''}
+ <div class="ra"><button class="ghost sm" onclick="dlR('${r.id}')">Download</button>${can?`<button class="ghost sm" onclick="editR('${r.id}')">Edit</button><button class="ghost sm" style="color:var(--bad)" onclick="delr('${r.id}')">Delete</button>`:''}</div></div></div>`};
+window.dlR=id=>{const r=R.find(x=>x.id===id);if(!r)return;toast(r.files.length>1?`Downloading ${r.files.length} files…`:'Downloading…');
+ r.files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=f.url+(f.url.includes('?')?'&':'?')+'download=1';a.download=f.name||'';document.body.append(a);a.click();a.remove()},i*600))};
 window.delr=async id=>{if(!confirm('Delete this report and all its files?'))return;try{await api('/api/reports?id='+id,{method:'DELETE'});closeM();toast('Report deleted');await load()}catch(e){toast(e.message,1)}};
 function wave(a){const mx=Math.max(1,...a),w=300,h=80,p=a.map((v,i)=>[i*w/(a.length-1),h-8-(v/mx)*(h-24)]),d=p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
  return`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="wv"><path d="${d}L${w} ${h}L0 ${h}Z" fill="rgba(201,164,92,.16)"/><path d="${d}" fill="none" stroke="#c9a45c" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
 function dash(){const a=items(R),td=day(Date.now()),h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{l:d.toLocaleDateString('en-MY',{weekday:'short'}).slice(0,3),n:R.filter(r=>day(r.time)===day(d)).reduce((s,r)=>s+r.files.length,0)}});
  const by={};R.forEach(r=>by[r.user]=(by[r.user]||0)+r.files.length);const bl=Object.entries(by).sort((x,y)=>y[1]-x[1]).slice(0,8),mx=Math.max(1,...bl.map(x=>x[1]));
- FL=a.slice(0,10);
+ VL=R.slice(0,10);
  $('#view').innerHTML=`<h2 style="font-size:26px;margin:4px 2px 14px">${g}, ${esc(U)}</h2>
  <div class="hero"><small>Files uploaded today</small><div class="n">${days[6].n}</div><small>Last 7 days</small>${wave(days.map(d=>d.n))}<div class="days">${days.map(d=>`<span>${d.l}</span>`).join('')}</div></div>
  <div class="strip"><div><b>${R.length}</b><span>Reports</span></div><div><b>${a.filter(x=>x.type==='image').length}</b><span>Photos</span></div><div><b>${a.filter(x=>x.type==='video').length}</b><span>Videos</span></div></div>
  <div class="sec"><h3>By salesman</h3></div>${bl.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><span>${v}</span></div>`).join('')||'<div class="empty">No uploads yet. Tap Upload to add the first report.</div>'}
- ${FL.length?`<div class="sec"><h3>Latest</h3><button class="ghost sm" onclick="go('rep')">See all</button></div><div class="rail">${FL.map(tile).join('')}</div>`:''}`}
+ ${VL.length?`<div class="sec"><h3>Latest</h3><button class="ghost sm" onclick="go('rep')">See all</button></div><div class="rail">${VL.map(tile).join('')}</div>`:''}`}
 window.go=go;
 let FS={cat:'',item:'',type:''};
 const norm=s=>String(s||'').trim().toLowerCase();
@@ -182,18 +194,26 @@ function bar(){const cm=new Map(),im=new Map();
 function refresh(){const e=$('#fbar');if(e)e.innerHTML=bar();V==='pr'?pc():rl()}
 window.setF=(k,v)=>{FS[k]=v;if(k==='cat')FS.item='';refresh()};
 function rep(){$('#view').innerHTML=`<h2 style="font-size:26px;margin:4px 2px 12px">Report</h2><div id="fbar"></div><div id="rl"></div>`;refresh()}
-window.editR=i=>{const f=FL[i],r=f.r,n=r.info||{},m=$('#modal');
- const fld=(id,l,v,x='',w='')=>`<label class="${w}">${l}<input id="${id}" value="${esc(v)}" ${x} autocomplete="off"></label>`;
- m.innerHTML=`<div class="card" style="width:100%;max-width:440px;max-height:92vh;overflow:auto"><h3>Edit report</h3><small style="color:var(--mut)">${esc(r.user)} · ${fmt(r.time)}</small>
+function ekv(){const e=$('#ek');if(e)e.innerHTML=EK.map((f,i)=>`<div>${f.type==='video'?`<video src="${f.url}#t=0.1" muted playsinline></video>`:`<img src="${f.url}" alt="">`}<button onclick="rmK(${i})" aria-label="Remove">×</button></div>`).join('')}
+window.rmK=i=>{EK.splice(i,1);ekv()};
+window.editR=id=>{const r=R.find(x=>x.id===id);if(!r)return;EID=id;EK=r.files.map(f=>({...f}));F=[];const n=r.info||{};
+ const fld=(i,l,v,x='',w='')=>`<label class="${w}">${l}<input id="${i}" value="${esc(v)}" ${x} autocomplete="off"></label>`;
+ const m=$('#modal');m.innerHTML=`<div class="card" style="width:100%;max-width:460px;max-height:94vh;overflow:auto"><h3>Edit report</h3><small style="color:var(--mut)">${esc(r.user)} · ${fmt(r.time)}</small>
+ <div class="pv" id="ek"></div><div class="pv" id="pv"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">${MOBILE?`<button class="ghost sm" onclick="openCam()">${CAMI} Camera</button>`:''}<label class="btn ghost sm" style="padding:7px 12px;font-size:13px">${GALI} Add photo / video<input type="file" accept="image/*,video/*" multiple hidden onchange="addF(this)"></label></div>
  <div class="ff">${fld('e_item','Item name',n.item,'list="itms"','w')}${fld('e_code','Item code',n.code)}${fld('e_dcode','Date code',n.dcode)}${fld('e_kg','Kg',n.kg,'inputmode="decimal"')}${fld('e_pkt','Pkt',n.pkt,'inputmode="numeric"')}${fld('e_cat','Category',n.cat,'list="cats"','w')}
- <label class="w">Remark<textarea id="e_note" rows="2">${esc(r.note)}</textarea></label></div><datalist id="cats">${catOpts()}</datalist><datalist id="itms">${itemOpts()}</datalist><datalist id="itms">${itemOpts()}</datalist>
- <div class="err" id="ee"></div><div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="ghost" onclick="show(${i})">Cancel</button><button class="gold" id="eb" onclick="saveE(${i})">Save</button></div></div>`};
-window.saveE=async i=>{const f=FL[i],g=x=>$('#'+x).value.trim(),b=$('#eb');b.disabled=true;b.textContent='Saving…';
- try{const rec=await api('/api/reports?id='+f.r.id,{method:'PUT',body:{note:g('e_note'),info:{item:g('e_item'),code:g('e_code'),dcode:g('e_dcode'),kg:g('e_kg'),pkt:g('e_pkt'),cat:g('e_cat')}}});
-  R=R.map(x=>x.id===rec.id?rec:x);toast('Saved');const u=f.url;go(V);const j=FL.findIndex(x=>x.url===u);if(j>=0)show(j);else closeM()}
+ <label class="w">Remark<textarea id="e_note" rows="2">${esc(r.note)}</textarea></label></div><datalist id="cats">${catOpts()}</datalist><datalist id="itms">${itemOpts()}</datalist>
+ <div class="err" id="ee"></div><div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="ghost" onclick="closeM()">Cancel</button><button class="gold" id="eb" onclick="saveE()">Save</button></div></div>`;
+ m.classList.remove('hide');ekv();pv()};
+window.saveE=async()=>{const g=x=>$('#'+x).value.trim(),b=$('#eb');if(!EK.length&&!F.length){$('#ee').textContent='A report needs at least one photo or video.';return}
+ b.disabled=true;b.textContent='Saving…';
+ try{F.forEach(kick);const add=await Promise.all(F.map(f=>f._p));
+  const rec=await api('/api/reports?id='+EID,{method:'PUT',body:{files:[...EK,...add],note:g('e_note'),info:{item:g('e_item'),code:g('e_code'),dcode:g('e_dcode'),kg:g('e_kg'),pkt:g('e_pkt'),cat:g('e_cat')}}});
+  R=R.map(x=>x.id===rec.id?rec:x);EID=null;F=[];EK=[];closeM();toast('Saved');go(V)}
  catch(e){$('#ee').textContent=e.message;b.disabled=false;b.textContent='Save'}};
-window.rl=()=>{FL=items(filt());const cnt={};FL.forEach(f=>{const d=dl(f.r.time);cnt[d]=(cnt[d]||0)+1});let last='',i=0,h='';FL.forEach(f=>{const d=dl(f.r.time);if(d!==last){if(last)h+='</div>';h+=`<div class="day">${d}<small>${cnt[d]} files</small></div><div class="grid">`;last=d}h+=tile(f,i++)});
- $('#rl').innerHTML=FL.length?h+'</div>':'<div class="empty">No reports match. Clear the filters or upload a new one.</div>'};
+window.rl=()=>{const l=filt();VL=l;const cnt={};l.forEach(r=>{const d=dl(r.time);cnt[d]=(cnt[d]||0)+r.files.length});let last='',h='';
+ l.forEach(r=>{const d=dl(r.time);if(d!==last){if(last)h+='</div>';h+=`<div class="day">${d}<small>${cnt[d]} files</small></div><div class="rg">`;last=d}h+=rcard(r)});
+ $('#rl').innerHTML=l.length?h+'</div>':'<div class="empty">No reports match. Clear the filters or upload a new one.</div>'};
 async function shrink(f){if(!f.type.startsWith('image/')||f.size<300e3)return f;try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return bl&&bl.size<f.size?new File([bl],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch{return f}}
 const CAMI='<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',GALI='<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>';
