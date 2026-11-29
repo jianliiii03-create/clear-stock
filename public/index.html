@@ -93,6 +93,26 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var
 .rc .ph{width:112px;height:112px;aspect-ratio:auto;flex:none;border-radius:14px}
 .rb{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}.rb b{font:600 17px var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rb small{color:var(--mut);font-size:12.5px;line-height:1.35}.ra{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.dh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 2px 14px}.dh small{color:var(--mut)}
+.seg.w{display:inline-flex;margin:0}.seg.w button{flex:none;padding:8px 14px;font-size:13px}
+.hx{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hero .n{font-size:72px}
+.chip{border-radius:20px;padding:4px 11px;font-size:12px;font-weight:700;background:rgba(201,164,92,.2);color:var(--brass);white-space:nowrap}.chip.dn{background:rgba(255,255,255,.1);color:#cfe1e5}
+.bars,.bx{display:flex;gap:var(--g,8px)}.bars{align-items:flex-end;height:138px;margin-top:20px}
+.bc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}.bv{font-size:11px;color:#9fc0c8;height:14px}
+.bb{display:block;width:100%;max-width:38px;border-radius:9px 9px 3px 3px;background:rgba(127,182,192,.45)}.bc.t .bb{background:var(--brass)}.bc.t .bv{color:var(--brass);font-weight:700}
+.bx{padding:8px 0 14px}.bx span{flex:1;text-align:center;font-size:11px;color:#7fa3ab;min-width:0}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}@media(min-width:800px){.kp{grid-template-columns:repeat(4,1fr)}}
+.k{background:var(--salt);border:1px solid var(--line);border-radius:20px;padding:14px 16px}.k span{color:var(--mut);font-size:13px}
+.k b{display:block;font:600 30px/1.1 var(--serif);margin:5px 0 3px}.k em{font:600 14px Manrope;color:var(--mut);font-style:normal}.k small{font-size:12px;color:var(--mut)}.up{color:#1f8a5b!important}.dn2{color:var(--bad)!important}
+.nt{display:flex;align-items:center;gap:12px;background:#f6edd7;border:1px solid #e6d3a3;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px}.nt span{flex:1}
+.d2{display:grid;gap:12px;margin-bottom:12px}@media(min-width:800px){.d2{grid-template-columns:1fr 1fr}}
+.pn{background:var(--salt);border:1px solid var(--line);border-radius:22px;padding:18px;min-width:0}.pn h3{font-size:18px;margin-bottom:12px}.pn .bar{grid-template-columns:96px 1fr 44px}
+.dn{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.lg{flex:1;min-width:130px}.lg div{display:flex;align-items:center;gap:8px;font-size:14px;margin:7px 0}.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg b{margin-left:auto}
+.sr{display:flex;gap:12px;align-items:center;margin:12px 0}.sr b{display:block}.sr small{color:var(--mut);font-size:12.5px}.av2{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--brass);display:grid;place-items:center;font-weight:700;flex:none}
+.mb{height:5px;border-radius:3px;background:var(--line);margin-top:6px}.mb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--tide),var(--brass))}
+.fd{display:flex;width:100%;gap:12px;align-items:center;background:none;color:var(--ink);padding:8px 0;border-radius:0;border-bottom:1px solid var(--line);text-align:left}.fd:last-child{border:0}
+.tb{width:48px;height:48px;border-radius:12px;overflow:hidden;background:var(--ink);flex:none;position:relative}.tb img,.tb video{width:100%;height:100%;object-fit:cover;display:block}.tb .play{display:none}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}.tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tx small,.ag{color:var(--mut);font-size:12px;font-weight:400}.ag{white-space:nowrap}
 /* overlays */
 #modal{position:fixed;inset:0;z-index:20;background:rgba(2,16,21,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 #modal .m{max-width:100%;max-height:68vh;border-radius:14px}#modal .info{color:#cfe1e5;text-align:center;font-size:14px}
@@ -165,17 +185,46 @@ const rcard=r=>{const o=R.find(x=>x.id===r.id)||r,can=o.user===U||U==='admin',i=
 window.dlR=id=>{const r=R.find(x=>x.id===id);if(!r)return;toast(r.files.length>1?`Downloading ${r.files.length} files…`:'Downloading…');
  r.files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=f.url+(f.url.includes('?')?'&':'?')+'download=1';a.download=f.name||'';document.body.append(a);a.click();a.remove()},i*600))};
 window.delr=async id=>{if(!confirm('Delete this report and all its files?'))return;try{await api('/api/reports?id='+id,{method:'DELETE'});closeM();toast('Report deleted');await load()}catch(e){toast(e.message,1)}};
-function wave(a){const mx=Math.max(1,...a),w=300,h=80,p=a.map((v,i)=>[i*w/(a.length-1),h-8-(v/mx)*(h-24)]),d=p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
- return`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="wv"><path d="${d}L${w} ${h}L0 ${h}Z" fill="rgba(201,164,92,.16)"/><path d="${d}" fill="none" stroke="#c9a45c" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`}
-function dash(){const a=items(R),td=day(Date.now()),h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
- const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return{l:d.toLocaleDateString('en-MY',{weekday:'short'}).slice(0,3),n:R.filter(r=>day(r.time)===day(d)).reduce((s,r)=>s+r.files.length,0)}});
- const by={};R.forEach(r=>by[r.user]=(by[r.user]||0)+r.files.length);const bl=Object.entries(by).sort((x,y)=>y[1]-x[1]).slice(0,8),mx=Math.max(1,...bl.map(x=>x[1]));
- VL=R.slice(0,10);
- $('#view').innerHTML=`<h2 style="font-size:26px;margin:4px 2px 14px">${g}, ${esc(U)}</h2>
- <div class="hero"><small>Files uploaded today</small><div class="n">${days[6].n}</div><small>Last 7 days</small>${wave(days.map(d=>d.n))}<div class="days">${days.map(d=>`<span>${d.l}</span>`).join('')}</div></div>
- <div class="strip"><div><b>${R.length}</b><span>Reports</span></div><div><b>${a.filter(x=>x.type==='image').length}</b><span>Photos</span></div><div><b>${a.filter(x=>x.type==='video').length}</b><span>Videos</span></div></div>
- <div class="sec"><h3>By salesman</h3></div>${bl.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><span>${v}</span></div>`).join('')||'<div class="empty">No uploads yet. Tap Upload to add the first report.</div>'}
- ${VL.length?`<div class="sec"><h3>Latest</h3><button class="ghost sm" onclick="go('rep')">See all</button></div><div class="rail">${VL.map(tile).join('')}</div>`:''}`}
+let DP='7';
+const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const nz=v=>{const n=parseFloat(String(v||'').replace(/,/g,''));return isNaN(n)?0:n};
+const fN=n=>n.toLocaleString('en-MY',{maximumFractionDigits:1});
+const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'Just now':m<60?m+'m ago':m<1440?Math.floor(m/60)+'h ago':m<10080?Math.floor(m/1440)+'d ago':new Date(t).toLocaleDateString('en-MY',{day:'numeric',month:'short'})};
+const agg=l=>l.reduce((a,r)=>{const i=r.info||{},p=r.files.filter(f=>f.type!=='video').length;a.rep++;a.files+=r.files.length;a.ph+=p;a.vd+=r.files.length-p;a.kg+=nz(i.kg);a.pkt+=nz(i.pkt);return a},{rep:0,files:0,ph:0,vd:0,kg:0,pkt:0});
+window.setP=p=>{DP=p;dash()};
+function dash(){const DAY=864e5,t0=sod(Date.now()),hr=new Date().getHours(),g=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+ const n=DP==='7'?7:DP==='30'?30:0,from=n?t0-(n-1)*DAY:0,pf=n?from-n*DAY:0,pl=DP==='7'?'Last 7 days':DP==='30'?'Last 30 days':'All time';
+ const cur=R.filter(r=>r.time>=from),A=agg(cur),B=agg(n?R.filter(r=>r.time>=pf&&r.time<from):[]),T=agg(R.filter(r=>r.time>=t0)),Y=agg(R.filter(r=>r.time>=t0-DAY&&r.time<t0));
+ const cn=DP==='7'?7:30,bars=[...Array(cn)].map((_,i)=>{const s=t0-(cn-1-i)*DAY;return{s,v:R.filter(r=>r.time>=s&&r.time<s+DAY).reduce((a,r)=>a+r.files.length,0)}}),mx=Math.max(1,...bars.map(b=>b.v));
+ const d=T.files-Y.files,chip=d===0?'Same as yesterday':`${d>0?'▲':'▼'} ${Math.abs(d)} vs yesterday`;
+ const dp=(c,p)=>n&&p>0?`<small class="${c>=p?'up':'dn2'}">${c>=p?'▲':'▼'} ${Math.abs(Math.round((c-p)/p*100))}% vs previous ${n} days</small>`:`<small>${pl}</small>`;
+ const useKg=A.kg>0,val=r=>useKg?nz(r.info?.kg):1,unit=useKg?'kg':'reports';
+ const cm=new Map(),im=new Map(),sm=new Map();
+ cur.forEach(r=>{const i=r.info||{},ck=norm(i.cat)||'-',ce=cm.get(ck)||{n:(i.cat||'').trim()||'No category',v:0};ce.v+=val(r);cm.set(ck,ce);
+  if(norm(i.item)){const ik=norm(i.item),ie=im.get(ik)||{n:i.item.trim(),v:0};ie.v+=val(r);im.set(ik,ie)}
+  const se=sm.get(r.user)||{n:r.user,rep:0,files:0,kg:0,last:0};se.rep++;se.files+=r.files.length;se.kg+=nz(i.kg);se.last=Math.max(se.last,r.time);sm.set(r.user,se)});
+ let cs=[...cm.values()].filter(x=>x.v>0).sort((x,y)=>y.v-x.v);if(cs.length>5)cs=[...cs.slice(0,5),{n:'Others',v:cs.slice(5).reduce((a,x)=>a+x.v,0)}];
+ const tot=cs.reduce((a,x)=>a+x.v,0),COL=['#0f6b7a','#c9a45c','#0b4a58','#7fb6c0','#8a6d2f','#b9c9ce'],C=2*Math.PI*54;let off=0;
+ const arcs=cs.map((x,i)=>{const len=x.v/tot*C,s=`<circle cx="70" cy="70" r="54" fill="none" stroke="${COL[i]}" stroke-width="18" stroke-dasharray="${Math.max(0,len-2)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join('');
+ const ti=[...im.values()].sort((x,y)=>y.v-x.v).slice(0,5),tmx=Math.max(1,...ti.map(x=>x.v));
+ const sl=[...sm.values()].sort((x,y)=>y.files-x.files),smx=Math.max(1,...sl.map(x=>x.files));
+ const miss=cur.filter(r=>!r.info?.item).length;VL=R.slice(0,6);
+ const empty=m=>`<div class="empty" style="padding:22px 0">${m}</div>`;
+ $('#view').innerHTML=`<div class="dh"><div><h2 style="font-size:26px">${g}, ${esc(U)}</h2><small>${new Date().toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div>
+ <div class="seg w">${[['7','7 days'],['30','30 days'],['all','All time']].map(([k,l])=>`<button class="${DP===k?'on':''}" onclick="setP('${k}')">${l}</button>`).join('')}</div></div>
+ <div class="hero"><div class="hx"><div><small>Today</small><div class="n">${T.files}</div><small>file${T.files===1?'':'s'} · ${T.rep} report${T.rep===1?'':'s'}${T.kg?` · ${fN(T.kg)} kg`:''}${T.pkt?` · ${fN(T.pkt)} pkt`:''}</small></div><span class="chip${d<0?' dn':''}">${chip}</span></div>
+ <div class="bars" style="--g:${cn>7?3:8}px">${bars.map((b,i)=>`<div class="bc${i===cn-1?' t':''}">${cn<=7?`<span class="bv">${b.v||''}</span>`:''}<i class="bb" style="height:${Math.max(3,b.v/mx*78)}%"></i></div>`).join('')}</div>
+ <div class="bx" style="--g:${cn>7?3:8}px">${bars.map((b,i)=>`<span>${cn<=7?new Date(b.s).toLocaleDateString('en-MY',{weekday:'short'}).slice(0,3):((cn-1-i)%5===0?new Date(b.s).getDate():'')}</span>`).join('')}</div></div>
+ <div class="kp"><div class="k"><span>Reports</span><b>${A.rep}</b>${dp(A.rep,B.rep)}</div>
+ <div class="k"><span>Total weight</span><b>${fN(A.kg)}<em> kg</em></b><small>${A.rep&&A.kg?`avg ${fN(A.kg/A.rep)} kg per report`:'No weights entered'}</small></div>
+ <div class="k"><span>Total packs</span><b>${fN(A.pkt)}<em> pkt</em></b><small>${A.rep&&A.pkt?`avg ${fN(A.pkt/A.rep)} pkt per report`:'No packs entered'}</small></div>
+ <div class="k"><span>Files</span><b>${A.files}</b><small>${A.ph} photos · ${A.vd} videos</small></div></div>
+ ${miss?`<div class="nt"><span><b>${miss} report${miss>1?'s have':' has'} no item name.</b> Add details so they show up in the filters.</span><button class="sm" onclick="go('rep')">Review</button></div>`:''}
+ <div class="d2"><div class="pn"><h3>By category</h3>${tot?`<div class="dn"><svg viewBox="0 0 140 140" width="132" height="132"><circle cx="70" cy="70" r="54" fill="none" stroke="#e3edf0" stroke-width="18"/>${arcs}<text x="70" y="68" text-anchor="middle" font-family="Fraunces,serif" font-size="22" font-weight="600" fill="#04222b">${fN(tot)}</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="#5d7a83">${unit}</text></svg>
+  <div class="lg">${cs.map((x,i)=>`<div><i style="background:${COL[i]}"></i><span>${esc(x.n)}</span><b>${Math.round(x.v/tot*100)}%</b></div>`).join('')}</div></div>`:empty('No category data in this period.')}</div>
+ <div class="pn"><h3>Top items <small style="font:400 13px Manrope;color:var(--mut)">by ${unit}</small></h3>${ti.length?ti.map(x=>`<div class="bar"><span>${esc(x.n)}</span><i style="width:${x.v/tmx*100}%"></i><span>${fN(x.v)}</span></div>`).join(''):empty('No item names in this period.')}</div></div>
+ <div class="d2"><div class="pn"><h3>Salesmen</h3>${sl.length?sl.map(x=>`<div class="sr"><span class="av2">${esc(x.n[0]||'?').toUpperCase()}</span><div style="flex:1;min-width:0"><b>${esc(x.n)}</b><small>${x.rep} report${x.rep>1?'s':''} · ${x.files} files${x.kg?` · ${fN(x.kg)} kg`:''} · ${ago(x.last)}</small><div class="mb"><i style="width:${x.files/smx*100}%"></i></div></div></div>`).join(''):empty('No uploads in this period.')}</div>
+ <div class="pn"><div class="sec" style="margin:0 0 8px"><h3>Recent activity</h3><button class="ghost sm" onclick="go('rep')">See all</button></div>${VL.length?VL.map(r=>{const i=r.info||{};return`<button class="fd" onclick="show('${r.id}',0)"><span class="tb">${media(r.files[0])}</span><span class="tx"><b>${esc(i.item||'No item name')}</b><small>${esc(r.user)} · ${r.files.length} file${r.files.length>1?'s':''}${i.kg?' · '+esc(i.kg)+' kg':''}${i.cat?' · '+esc(i.cat):''}</small></span><small class="ag">${ago(r.time)}</small></button>`}).join(''):empty('No uploads yet. Tap Upload to add the first report.')}</div></div>`}
 window.go=go;
 let FS={cat:'',item:'',type:''};
 const norm=s=>String(s||'').trim().toLowerCase();
