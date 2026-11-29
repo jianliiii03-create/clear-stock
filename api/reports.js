@@ -11,6 +11,11 @@ export default async function handler(req, res) {
       return res.json(items.sort((a, b) => b.time - a.time));
     }
     if (req.method === 'POST') {
+      if (Array.isArray(req.body?.discard)) {
+        const urls = req.body.discard.filter(u => { try { const x = new URL(u); return x.hostname.endsWith('.public.blob.vercel-storage.com') && x.pathname.startsWith('/media/'); } catch { return false; } });
+        if (urls.length) await del(urls);
+        return res.json({ ok: true });
+      }
       const { files, note, info } = req.body || {};
       const clean = {};
       for (const k of ['item', 'code', 'dcode', 'kg', 'pkt', 'cat']) if (info && info[k]) clean[k] = String(info[k]).slice(0, 100);
