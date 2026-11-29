@@ -167,10 +167,14 @@ const fbar=cb=>`<div class="fl"><input id="fq" placeholder="Search salesman or n
 function rep(){$('#view').innerHTML=`<h2 style="font-size:26px;margin:4px 2px 12px">Report</h2>${fbar('rl')}<div id="rl"></div>`;rl()}
 window.rl=()=>{FL=items(filt());let last='',i=0,h='';FL.forEach(f=>{const d=dl(f.r.time);if(d!==last){if(last)h+='</div>';h+=`<div class="day">${d}</div><div class="grid">`;last=d}h+=tile(f,i++)});
  $('#rl').innerHTML=FL.length?h+'</div>':'<div class="empty">No reports match. Clear the filters or upload a new one.</div>'};
-async function shrink(f){if(!f.type.startsWith('image/')||f.size<500e3)return f;try{const b=await createImageBitmap(f),k=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
- const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return bl&&bl.size<f.size?new File([bl],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch{return f}}
+async function shrink(f){if(!f.type.startsWith('image/')||f.size<300e3)return f;try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));return bl&&bl.size<f.size?new File([bl],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch{return f}}
 const CAMI='<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',GALI='<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg>';
-let AC,CS,MR,CH=[],CM='photo',FACE='environment',RT,RS=0;
+function kick(f){if(f._p)return;f._ac=new AbortController();f._p=(async()=>{const g=await shrink(f),ext=(g.name.split('.').pop()||'bin').toLowerCase();
+ const b=await upload(`media/${Date.now()}-${Math.random().toString(36).slice(2,6)}.${ext}`,g,{access:'public',handleUploadUrl:'/api/upload',clientPayload:T,contentType:g.type||undefined,multipart:g.size>8e6,abortSignal:f._ac.signal});
+ return f._r={url:b.url,type:g.type,name:g.name}})();f._p.catch(()=>{f._p=null})}
+function discard(fs){const u=[];fs.forEach(f=>{f._ac?.abort();if(f._r)u.push(f._r.url)});if(u.length)api('/api/reports',{method:'POST',body:{discard:u}}).catch(()=>{})}
+let RUN=0,CS,MR,CH=[],CM='photo',FACE='environment',RT,RS=0;
 function up(){F=[];$('#view').innerHTML=`<h2 style="font-size:26px;margin:4px 2px 4px">New report</h2><p style="margin:0 2px;color:var(--mut)">${MOBILE?'Take photos and videos, or pick them from your gallery.':'Add photos or videos from this computer.'}</p><div class="card" style="margin-top:14px">
  ${MOBILE?`<div class="pick"><button class="gold" onclick="openCam()">${CAMI}Camera</button><label class="btn ghost">${GALI}Gallery<input type="file" accept="image/*,video/*" multiple hidden onchange="addF(this)"></label></div>`
  :`<label class="drop" id="dz">Drop files here or click to browse<br><small>Photos and videos.</small><input type="file" accept="image/*,video/*" multiple hidden onchange="addF(this)"></label>`}
@@ -181,11 +185,11 @@ function up(){F=[];$('#view').innerHTML=`<h2 style="font-size:26px;margin:4px 2p
  <label class="w">Remark<textarea id="note" rows="2"></textarea></label></div>
  <div class="err" id="ue"></div>
  <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="ghost" onclick="cancelUp()">Cancel</button><button class="gold" id="ub" onclick="doUp()">Save</button></div></div>`;
- const dz=$('#dz');if(dz){dz.ondragover=e=>{e.preventDefault();dz.classList.add('hv')};dz.ondragleave=()=>dz.classList.remove('hv');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('hv');F.push(...[...e.dataTransfer.files].filter(f=>/^(image|video)\//.test(f.type)));pv()}}}
-window.addF=i=>{F.push(...i.files);i.value='';pv()};
+ const dz=$('#dz');if(dz){dz.ondragover=e=>{e.preventDefault();dz.classList.add('hv')};dz.ondragleave=()=>dz.classList.remove('hv');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('hv');[...e.dataTransfer.files].filter(f=>/^(image|video)\//.test(f.type)).forEach(f=>{F.push(f);kick(f)});pv()}}}
+window.addF=i=>{[...i.files].forEach(f=>{F.push(f);kick(f)});i.value='';pv()};
 function pv(){const e=$('#pv');if(e)e.innerHTML=F.map((f,i)=>{const u=URL.createObjectURL(f);return`<div>${f.type.startsWith('video')?`<video src="${u}#t=0.1" muted playsinline></video>`:`<img src="${u}" alt="">`}<button onclick="rmF(${i})" aria-label="Remove">×</button></div>`}).join('')}
-window.rmF=i=>{F.splice(i,1);pv()};
-function addFile(f){F.push(f);pv();const t=$('#cth');if(t){t.style.backgroundImage=f.type.startsWith('image')?`url(${URL.createObjectURL(f)})`:'';t.textContent=F.length}}
+window.rmF=i=>{discard(F.splice(i,1));pv()};
+function addFile(f){F.push(f);kick(f);pv();const t=$('#cth');if(t){t.style.backgroundImage=f.type.startsWith('image')?`url(${URL.createObjectURL(f)})`:'';t.textContent=F.length}}
 const stopStream=()=>{CS?.getTracks().forEach(t=>t.stop());CS=null};
 async function startCam(){stopStream();CS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:FACE},width:{ideal:1920}},audio:false});const v=$('#cv');v.srcObject=CS;v.style.transform=FACE==='user'?'scaleX(-1)':''}
 window.openCam=async()=>{const c=document.createElement('div');c.id='cam';c.dataset.m=CM='photo';
@@ -204,21 +208,18 @@ window.shoot=async()=>{
  const mt=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
  if(!mt){toast('Video recording is not supported here. Use Gallery instead.',1);return}
  let au=null;try{au=await navigator.mediaDevices.getUserMedia({audio:true})}catch{}
- MR=new MediaRecorder(new MediaStream([...CS.getVideoTracks(),...(au?au.getAudioTracks():[])]),{mimeType:mt,videoBitsPerSecond:2500000});CH=[];
+ MR=new MediaRecorder(new MediaStream([...CS.getVideoTracks(),...(au?au.getAudioTracks():[])]),{mimeType:mt,videoBitsPerSecond:1500000});CH=[];
  MR.ondataavailable=e=>e.data.size&&CH.push(e.data);
  MR.onstop=()=>{clearInterval(RT);RS=0;$('#cam')?.classList.remove('rec');if($('#ctm'))$('#ctm').textContent='';au?.getTracks().forEach(t=>t.stop());const ty=mt.split(';')[0];addFile(new File(CH,`video-${Date.now()}.${ty.includes('mp4')?'mp4':'webm'}`,{type:ty}))};
  MR.start();RS=Date.now();$('#cam').classList.add('rec');RT=setInterval(()=>{const s=Math.floor((Date.now()-RS)/1000);if($('#ctm'))$('#ctm').textContent=`● ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},500)};
 window.cancelUp=()=>{const has=F.length||['i_item','i_code','i_dcode','i_kg','i_pkt','i_cat','note'].some(i=>$('#'+i)?.value);
- if(AC)AC.abort();else if(has&&!confirm('Discard this report?'))return;F=[];go('dash')};
+ if(has&&!confirm('Discard this report?'))return;RUN++;discard(F);F=[];go('dash')};
 window.doUp=async()=>{if(!F.length){$('#ue').textContent='Add at least one photo or video.';return}
- $('#ue').textContent='';const ub=$('#ub');ub.disabled=true;ub.textContent='Saving…';AC=new AbortController();const out=[];
- try{for(let i=0;i<F.length;i++){const f=await shrink(F[i]),ext=(f.name.split('.').pop()||'bin').toLowerCase();
-  const b=await upload(`media/${Date.now()}-${i}.${ext}`,f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:T,contentType:f.type||undefined,abortSignal:AC.signal});
-  out.push({url:b.url,type:f.type,name:f.name})}
-  if(AC.signal.aborted)return;const g=i=>$('#'+i).value.trim();
-  await api('/api/reports',{method:'POST',body:{files:out,note:g('note'),info:{item:g('i_item'),code:g('i_code'),dcode:g('i_dcode'),kg:g('i_kg'),pkt:g('i_pkt'),cat:g('i_cat')}}});
-  AC=null;F=[];toast('Saved');V='rep';await load()}
- catch(e){const ab=AC&&AC.signal.aborted;AC=null;if(ab)return;$('#ue').textContent='Could not save: '+e.message+'. Check your connection and try again.';ub.disabled=false;ub.textContent='Save'}};
+ $('#ue').textContent='';const ub=$('#ub'),run=++RUN;ub.disabled=true;ub.textContent='Saving…';
+ try{F.forEach(kick);const out=await Promise.all(F.map(f=>f._p));if(run!==RUN)return;const g=i=>$('#'+i).value.trim();
+  const rec=await api('/api/reports',{method:'POST',body:{files:out,note:g('note'),info:{item:g('i_item'),code:g('i_code'),dcode:g('i_dcode'),kg:g('i_kg'),pkt:g('i_pkt'),cat:g('i_cat')}}});if(run!==RUN)return;
+  F=[];toast('Saved');R.unshift(rec);V='rep';go('rep');load()}
+ catch(e){if(run!==RUN)return;$('#ue').textContent='Could not save: '+e.message+'. Check your connection and try again.';ub.disabled=false;ub.textContent='Save'}};
 function pr(){$('#view').innerHTML=`<h2 style="font-size:26px;margin:4px 2px 12px">Print</h2><div class="card">${fbar('pc')}<div id="pc" style="margin:10px 0;color:var(--mut)"></div><button class="gold" style="width:100%" onclick="doPrint()">Print selection</button></div>`;pc()}
 window.pc=()=>{const l=filt();$('#pc').textContent=`${l.length} report(s), ${items(l).length} file(s) selected`};
 window.doPrint=()=>{const l=filt();if(!l.length)return toast('Nothing to print',1);
