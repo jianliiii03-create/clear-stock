@@ -39,11 +39,22 @@ export default async function handler(req, res) {
       if (!blobs[0]) return res.status(404).json({ error: 'Not found' });
       const rec = await readJson(blobs[0]);
       if (rec.user !== user && user !== 'admin') return res.status(403).json({ error: 'Not allowed' });
+      const { files } = req.body || {};
+      let removed = [];
+      if (Array.isArray(files)) {
+        const known = new Set(rec.files.map(f => f.url));
+        const ok = u => known.has(u) || (() => { try { const x = new URL(u); return x.hostname.endsWith('.public.blob.vercel-storage.com') && x.pathname.startsWith('/media/'); } catch { return false; } })();
+        const nf = files.filter(f => f && ok(f.url)).map(f => ({ url: f.url, name: String(f.name || '').slice(0, 120), type: String(f.type).startsWith('video') ? 'video' : 'image' }));
+        if (!nf.length) return res.status(400).json({ error: 'A report needs at least one photo or video.' });
+        const keep = new Set(nf.map(f => f.url));
+        removed = rec.files.filter(f => !keep.has(f.url)).map(f => f.url);
+        rec.files = nf;
+      }
       rec.note = String((req.body || {}).note || '').slice(0, 500);
       rec.info = cleanInfo((req.body || {}).info);
       rec.edited = Date.now();
       await put(`meta/${id}.v${rec.edited}.json`, JSON.stringify(rec), { access: 'public', contentType: 'application/json', addRandomSuffix: false });
-      await del(blobs.map(b => b.url));
+      await del([...blobs.map(b => b.url), ...removed]);
       return res.json(rec);
     }
     if (req.method === 'DELETE') {
